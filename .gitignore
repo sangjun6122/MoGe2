@@ -401,7 +401,8 @@ FodyWeavers.xsd
 *.egg-info/
 /build
 
-# MoGe 
+# MoGe
+/venv
 /data*
 /download
 /extract
