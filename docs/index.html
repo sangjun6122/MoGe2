@@ -174,9 +174,9 @@
 
     <div class="container">
         <div class="model-selector">
-            <button class="model-btn active" data-model="01_HouseIndoor">실내 (House Indoor)</button>
-            <button class="model-btn" data-model="04_BunnyCake">근접 촬영 (Bunny Cake)</button>
-            <button class="model-btn" data-model="05_Mountain">야외 풍경 (Mountain)</button>
+            <button class="model-btn active" data-model="01_outdoor_field">야외 운동장</button>
+            <button class="model-btn" data-model="02_indoor_aquarium">수족관</button>
+            <button class="model-btn" data-model="03_indoor_factory">공장 내부</button>
         </div>
 
         <div class="viewer-container">
@@ -222,7 +222,7 @@
                 </div>
                 <div class="info-item">
                     <div class="label">평균 추론 시간</div>
-                    <div class="value">64.6ms</div>
+                    <div class="value">60.4ms</div>
                 </div>
                 <div class="info-item">
                     <div class="label">GPU</div>
@@ -290,7 +290,7 @@
             animate();
 
             // Load default model
-            loadModel('01_HouseIndoor');
+            loadModel('01_outdoor_field');
         }
 
         function loadModel(name) {

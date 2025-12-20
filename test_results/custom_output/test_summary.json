@@ -1,0 +1,61 @@
+{
+  "model": "moge-2-vitl-normal",
+  "device": "cuda",
+  "pytorch_version": "2.5.1+cu121",
+  "cuda_available": true,
+  "gpu_name": "NVIDIA RTX 6000 Ada Generation",
+  "model_load_time_sec": 6.38,
+  "average_inference_time_ms": 60.4,
+  "min_inference_time_ms": 58.8,
+  "max_inference_time_ms": 61.4,
+  "results": [
+    {
+      "image": "01_outdoor_field.jpg",
+      "original_resolution": "4032x3024",
+      "processed_resolution": "1536x1152",
+      "inference_time_ms": 61.1,
+      "depth_range_m": [
+        2.63,
+        100.69
+      ],
+      "output_files": [
+        "depth.png",
+        "normal.png",
+        "mask.png",
+        "input.png"
+      ]
+    },
+    {
+      "image": "02_indoor_aquarium.jpg",
+      "original_resolution": "4032x3024",
+      "processed_resolution": "1536x1152",
+      "inference_time_ms": 61.4,
+      "depth_range_m": [
+        2.09,
+        51.38
+      ],
+      "output_files": [
+        "depth.png",
+        "normal.png",
+        "mask.png",
+        "input.png"
+      ]
+    },
+    {
+      "image": "03_indoor_factory.jpg",
+      "original_resolution": "5712x4284",
+      "processed_resolution": "1536x1152",
+      "inference_time_ms": 58.8,
+      "depth_range_m": [
+        1.88,
+        16.91
+      ],
+      "output_files": [
+        "depth.png",
+        "normal.png",
+        "mask.png",
+        "input.png"
+      ]
+    }
+  ]
+}

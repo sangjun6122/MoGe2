@@ -1,145 +1,197 @@
-# MoGe-2 모델 테스트 결과
+# MoGe-2 테스트 결과
 
-## 테스트 환경
+## 1. 테스트 환경
 
-| 항목 | 세부 정보 |
-|------|----------|
-| OS | Linux 6.6.87.2 (WSL2) |
-| GPU | NVIDIA RTX 6000 Ada Generation (48GB) |
+| 항목 | 사양 |
+|------|------|
+| 테스트 일자 | 2025-12-20 |
+| OS | Linux (WSL2) |
+| GPU | NVIDIA RTX 6000 Ada (48GB) |
 | Python | 3.12.3 |
 | PyTorch | 2.5.1+cu121 |
-| 모델 | MoGe-2 (moge-2-vitl-normal, 331M params) |
-| 정밀도 | FP32 (테스트), FP16 (GLB 생성) |
+| CUDA | 12.1 |
+| 모델 | Ruicheng/moge-2-vitl-normal (331M params) |
 
-## 테스트 목적
+## 2. 테스트 목적
 
-- MoGe-2 모델의 단안 깊이 추정 성능 검증
-- 다양한 해상도의 이미지에 대한 추론 시간 측정
-- 출력물(depth map, normal map, point cloud, 3D mesh) 품질 확인
+- MoGe-2 모델의 로컬 환경 동작 검증
+- 단안 이미지 → 3D 깊이/노말 맵 변환 성능 확인
+- 실내/실외 다양한 환경에서의 Metric Scale 정확도 검증
 
-## 테스트 과정
+## 3. 테스트 과정
 
-1. 모델 로드 (Hugging Face Hub에서 다운로드)
-2. GPU 워밍업 (첫 추론)
-3. 테스트 이미지 3장에 대해 추론 실행
-4. 각 이미지별 추론 시간 측정 (CUDA synchronize 후)
-5. 결과물 저장 (depth, normal, mask, point cloud, GLB mesh)
+```
+1) 저장소 클론 및 환경 설정
+2) 모델 다운로드 (HuggingFace, ~1.3GB)
+3) 직접 촬영한 이미지 3장 입력
+4) 추론 실행 (depth, normal, mask, 3D mesh)
+5) 결과 저장 (PNG, GLB 파일)
+```
 
-## 추론 성능
+## 4. 입력 데이터
 
-| 지표 | 값 |
+- **이미지 수**: 3장
+- **촬영 환경**: 실외 운동장, 실내 수족관, 실내 공장
+
+<p float="left">
+  <img src="custom_input/01_outdoor_field.jpg" width="250" />
+  <img src="custom_input/02_indoor_aquarium.jpg" width="250" />
+  <img src="custom_input/03_indoor_factory.jpg" width="250" />
+</p>
+
+| 이미지 | 설명 | 원본 해상도 |
+|--------|------|-------------|
+| 01_outdoor_field | 야외 운동장 (원거리) | 4032 x 3024 |
+| 02_indoor_aquarium | 수족관 내부 (중거리) | 4032 x 3024 |
+| 03_indoor_factory | 공장 내부 (근거리~중거리) | 5712 x 4284 |
+
+## 5. 출력 결과
+
+### 추론 성능
+
+| 항목 | 값 |
 |------|-----|
-| 모델 로딩 시간 | 116.44초 (첫 다운로드 포함) |
-| 평균 추론 시간 | **64.6ms** |
-| 최소 추론 시간 | 57.4ms |
-| 최대 추론 시간 | 77.4ms |
+| 모델 로딩 시간 | 6.38초 |
+| 평균 추론 시간 | **60.4ms** |
+| 최소 추론 시간 | 58.8ms |
+| 최대 추론 시간 | 61.4ms |
 
-## 입력 데이터
+### 이미지별 결과
 
-### 1. 실내 (HouseIndoor)
-![Input - HouseIndoor](input_samples/01_HouseIndoor.jpg)
-- 해상도: 1500 x 1000
-- 추론 시간: 57.4ms
-- 깊이 범위: 0.86m ~ 4.47m (metric scale)
+#### 1. 야외 운동장 (01_outdoor_field)
 
-### 2. 근접 촬영 (BunnyCake)
-![Input - BunnyCake](input_samples/04_BunnyCake.jpg)
-- 해상도: 547 x 800
-- 추론 시간: 77.4ms
-- 깊이 범위: 1.38m ~ 2.55m (metric scale)
+| 입력 | Depth Map | Normal Map |
+|------|-----------|------------|
+| ![Input](custom_output/01_outdoor_field/input.png) | ![Depth](custom_output/01_outdoor_field/depth.png) | ![Normal](custom_output/01_outdoor_field/normal.png) |
 
-### 3. 야외 풍경 (Mountain)
-![Input - Mountain](input_samples/05_Mountain.jpg)
-- 해상도: 2048 x 1015
-- 추론 시간: 58.8ms
-- 깊이 범위: 13.67m ~ ∞ (원거리)
+- **처리 해상도**: 1536 x 1152
+- **추론 시간**: 61.1ms
+- **깊이 범위**: 2.63m ~ 100.69m (Metric Scale)
 
-## 출력 결과
+#### 2. 수족관 (02_indoor_aquarium)
 
-### 결과물 구조
-```
-output/
-├── 01_HouseIndoor/
-│   ├── input.png      # 원본 이미지
-│   ├── depth.png      # 깊이 맵 (컬러맵 적용)
-│   ├── normal.png     # 노말 맵
-│   ├── mask.png       # 유효 영역 마스크
-│   ├── pointcloud.ply # 포인트 클라우드
-│   └── mesh.glb       # 3D 메시 (텍스처 포함)
-├── 04_BunnyCake/
-│   └── ...
-└── 05_Mountain/
-    └── ...
-```
+| 입력 | Depth Map | Normal Map |
+|------|-----------|------------|
+| ![Input](custom_output/02_indoor_aquarium/input.png) | ![Depth](custom_output/02_indoor_aquarium/depth.png) | ![Normal](custom_output/02_indoor_aquarium/normal.png) |
 
-### 출력 샘플 (01_HouseIndoor)
+- **처리 해상도**: 1536 x 1152
+- **추론 시간**: 61.4ms
+- **깊이 범위**: 2.09m ~ 51.38m (Metric Scale)
 
-| Depth Map | Normal Map |
-|-----------|------------|
-| ![Depth](output/01_HouseIndoor/depth.png) | ![Normal](output/01_HouseIndoor/normal.png) |
+#### 3. 공장 내부 (03_indoor_factory)
 
-## 설치 및 재현 방법
+| 입력 | Depth Map | Normal Map |
+|------|-----------|------------|
+| ![Input](custom_output/03_indoor_factory/input.png) | ![Depth](custom_output/03_indoor_factory/depth.png) | ![Normal](custom_output/03_indoor_factory/normal.png) |
+
+- **처리 해상도**: 1536 x 1152
+- **추론 시간**: 58.8ms
+- **깊이 범위**: 1.88m ~ 16.91m (Metric Scale)
+
+## 6. 결과 확인
+
+- **3D 뷰어**: https://sangjun6122.github.io/MoGe2/
+- **GLB 파일**: `custom_output/` 폴더 내 저장
+
+---
+
+## 7. 설치 및 테스트 방법
+
+### 사전 요구사항
+
+- **Python**: 3.8 이상
+- **GPU**: NVIDIA GPU (CUDA 지원, 최소 6GB VRAM 권장)
+- **Git**: 설치 필요
 
 ### Step 1: 저장소 클론
+
 ```bash
 git clone https://github.com/microsoft/MoGe.git
 cd MoGe
 ```
 
-### Step 2: 가상환경 생성 및 활성화
+### Step 2: 가상환경 생성
+
 ```bash
-python3 -m venv venv
+# 가상환경 생성
+python -m venv venv
+
+# 가상환경 활성화
+# Linux/Mac:
 source venv/bin/activate
+# Windows:
+venv\Scripts\activate
 ```
 
 ### Step 3: 의존성 설치
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 4: 추론 테스트 실행
-```bash
-# 기본 추론 (maps, glb, ply 모두 저장)
-python moge/scripts/infer.py -i example_images/ -o output/ --maps --glb --ply --fp16
+### Step 4: 기본 테스트 실행
 
-# 단일 이미지 추론
-python moge/scripts/infer.py -i example_images/01_HouseIndoor.jpg -o output/ --maps --glb --fp16
+```bash
+# 예제 이미지로 추론 (maps, glb, ply 모두 저장)
+python moge/scripts/infer.py -i example_images/ -o output/ --maps --glb --ply --fp16
 ```
 
-### Step 5: Gradio 웹 데모 실행 (선택)
+**예상 출력:**
+```
+Inference: 100%|██████████| 10/10 [00:15<00:00,  1.50s/it]
+```
+
+> **참고**: 첫 실행 시 모델(약 1.3GB)이 자동으로 다운로드됩니다.
+
+### Step 5: 웹 데모 실행 (선택사항)
+
 ```bash
+# Gradio 데모 실행
 python moge/scripts/app.py --share
 ```
 
-### Step 6: 커스텀 테스트 스크립트 실행
+브라우저에서 http://localhost:7860 접속하여 이미지를 업로드하고 3D 재구성 결과를 확인할 수 있습니다.
+
+### Step 6: 자신의 이미지로 테스트하기
+
 ```bash
-python test_results/run_inference_test.py
+# 단일 이미지 추론
+python moge/scripts/infer.py -i YOUR_IMAGE.jpg -o output/ --maps --glb --fp16
+
+# 폴더 내 모든 이미지 추론
+python moge/scripts/infer.py -i YOUR_FOLDER/ -o output/ --maps --glb --fp16
 ```
 
-## 모델 출력 설명
+### 출력 파일 구조
+
+```
+output/
+├── YOUR_IMAGE/
+│   ├── image.png       # 입력 이미지
+│   ├── depth.png       # 깊이 맵 (컬러)
+│   ├── normal.png      # 노말 맵
+│   ├── mask.png        # 유효 영역 마스크
+│   └── mesh.glb        # 3D 메시 (텍스처 포함)
+```
+
+---
+
+## 8. 모델 출력 설명
 
 | 출력 | 형식 | 설명 |
 |------|------|------|
-| `points` | (H, W, 3) | OpenCV 좌표계 포인트 맵 (metric scale) |
+| `points` | (H, W, 3) | 3D 포인트 맵 (미터 단위, Metric Scale) |
 | `depth` | (H, W) | 깊이 맵 (미터 단위) |
 | `normal` | (H, W, 3) | 노말 맵 (OpenCV 좌표계) |
 | `mask` | (H, W) | 유효 픽셀 마스크 |
-| `intrinsics` | (3, 3) | 정규화된 카메라 내부 파라미터 |
+| `intrinsics` | (3, 3) | 카메라 내부 파라미터 |
 
-## 참고 자료
+## 9. 참고 자료
 
 - [MoGe GitHub](https://github.com/microsoft/MoGe)
 - [MoGe-2 프로젝트 페이지](https://wangrc.site/MoGe2Page/)
 - [Hugging Face 데모](https://huggingface.co/spaces/Ruicheng/MoGe-2)
 - [논문 (arXiv)](https://arxiv.org/abs/2507.02546)
 
-## 3D 결과물 뷰어
-
-생성된 GLB 파일은 아래 방법으로 확인 가능:
-- [GitHub Pages 3D Viewer](../docs/index.html) (본 저장소)
-- [three.js Editor](https://threejs.org/editor/)
-- [Sketchfab](https://sketchfab.com/)
-- Blender, MeshLab 등 3D 소프트웨어
-
 ---
-*테스트 일시: 2024-12-20*
+*테스트 일시: 2025-12-20*
