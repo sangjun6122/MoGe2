@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoGe-2 3D 결과물 뷰어</title>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        .header {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+        }
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .header p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .model-selector {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .model-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #4a90d9;
+            background: transparent;
+            color: #4a90d9;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        .model-btn:hover, .model-btn.active {
+            background: #4a90d9;
+            color: #fff;
+        }
+        .viewer-container {
+            background: #0a0a0a;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        #canvas-container {
+            width: 100%;
+            height: 600px;
+            position: relative;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .controls {
+            padding: 1rem;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .control-group label {
+            font-size: 0.85rem;
+            color: #888;
+        }
+        .control-group input[type="range"] {
+            width: 100px;
+        }
+        .info-panel {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+        }
+        .info-panel h3 {
+            margin-bottom: 1rem;
+            color: #4a90d9;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .info-item {
+            background: rgba(0,0,0,0.3);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        .info-item .label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+        .info-item .value {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #333;
+            border-top-color: #4a90d9;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .instructions {
+            text-align: center;
+            padding: 1rem;
+            color: #666;
+            font-size: 0.85rem;
+        }
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            font-size: 0.8rem;
+        }
+        .footer a {
+            color: #4a90d9;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>MoGe-2 3D 결과물 뷰어</h1>
+        <p>Monocular Geometry Estimation - 단안 이미지에서 3D 재구성</p>
+    </div>
+
+    <div class="container">
+        <div class="model-selector">
+            <button class="model-btn active" data-model="01_HouseIndoor">실내 (House Indoor)</button>
+            <button class="model-btn" data-model="04_BunnyCake">근접 촬영 (Bunny Cake)</button>
+            <button class="model-btn" data-model="05_Mountain">야외 풍경 (Mountain)</button>
+        </div>
+
+        <div class="viewer-container">
+            <div id="canvas-container">
+                <div class="loading" id="loading">
+                    <div class="loading-spinner"></div>
+                    <p style="margin-top: 1rem;">모델 로딩 중...</p>
+                </div>
+            </div>
+            <div class="controls">
+                <div class="control-group">
+                    <label>배경:</label>
+                    <input type="color" id="bg-color" value="#0a0a0a">
+                </div>
+                <div class="control-group">
+                    <label>회전 속도:</label>
+                    <input type="range" id="rotation-speed" min="0" max="2" step="0.1" value="0.5">
+                </div>
+                <div class="control-group">
+                    <label>자동 회전:</label>
+                    <input type="checkbox" id="auto-rotate" checked>
+                </div>
+                <div class="control-group">
+                    <button class="model-btn" id="reset-camera">카메라 초기화</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            마우스 드래그: 회전 | 스크롤: 줌 | 우클릭 드래그: 이동
+        </div>
+
+        <div class="info-panel">
+            <h3>테스트 정보</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="label">모델</div>
+                    <div class="value">MoGe-2 ViT-L Normal</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">파라미터 수</div>
+                    <div class="value">331M</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">평균 추론 시간</div>
+                    <div class="value">64.6ms</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">GPU</div>
+                    <div class="value">RTX 6000 Ada</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>
+            <a href="https://github.com/microsoft/MoGe" target="_blank">MoGe GitHub</a> |
+            <a href="https://wangrc.site/MoGe2Page/" target="_blank">MoGe-2 Project</a> |
+            <a href="https://huggingface.co/spaces/Ruicheng/MoGe-2" target="_blank">Hugging Face Demo</a>
+        </p>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        let scene, camera, renderer, controls, currentModel;
+        const container = document.getElementById('canvas-container');
+        const loading = document.getElementById('loading');
+
+        // Initialize scene
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a0a);
+
+            camera = new THREE.PerspectiveCamera(
+                60,
+                container.clientWidth / container.clientHeight,
+                0.01,
+                1000
+            );
+            camera.position.set(0, 0, 3);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            container.appendChild(renderer.domElement);
+
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.5;
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+
+            const directionalLight2 = new THREE.DirectionalLight(0xffffff, 0.5);
+            directionalLight2.position.set(-5, -5, -5);
+            scene.add(directionalLight2);
+
+            window.addEventListener('resize', onWindowResize);
+            animate();
+
+            // Load default model
+            loadModel('01_HouseIndoor');
+        }
+
+        function loadModel(name) {
+            loading.style.display = 'block';
+
+            if (currentModel) {
+                scene.remove(currentModel);
+                currentModel.traverse((child) => {
+                    if (child.geometry) child.geometry.dispose();
+                    if (child.material) {
+                        if (Array.isArray(child.material)) {
+                            child.material.forEach(m => m.dispose());
+                        } else {
+                            child.material.dispose();
+                        }
+                    }
+                });
+            }
+
+            const loader = new GLTFLoader();
+            loader.load(
+                `models/${name}.glb`,
+                (gltf) => {
+                    currentModel = gltf.scene;
+
+                    // Center and scale model
+                    const box = new THREE.Box3().setFromObject(currentModel);
+                    const center = box.getCenter(new THREE.Vector3());
+                    const size = box.getSize(new THREE.Vector3());
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    const scale = 2 / maxDim;
+
+                    currentModel.position.sub(center);
+                    currentModel.scale.setScalar(scale);
+
+                    scene.add(currentModel);
+                    loading.style.display = 'none';
+
+                    // Reset camera
+                    resetCamera();
+                },
+                (progress) => {
+                    const percent = (progress.loaded / progress.total * 100).toFixed(0);
+                    loading.querySelector('p').textContent = `모델 로딩 중... ${percent}%`;
+                },
+                (error) => {
+                    console.error('Error loading model:', error);
+                    loading.querySelector('p').textContent = '모델 로딩 실패';
+                }
+            );
+        }
+
+        function resetCamera() {
+            camera.position.set(0, 0, 3);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+
+        function onWindowResize() {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Event listeners
+        document.querySelectorAll('.model-btn[data-model]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.model-btn[data-model]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                loadModel(btn.dataset.model);
+            });
+        });
+
+        document.getElementById('bg-color').addEventListener('input', (e) => {
+            scene.background = new THREE.Color(e.target.value);
+        });
+
+        document.getElementById('rotation-speed').addEventListener('input', (e) => {
+            controls.autoRotateSpeed = parseFloat(e.target.value);
+        });
+
+        document.getElementById('auto-rotate').addEventListener('change', (e) => {
+            controls.autoRotate = e.target.checked;
+        });
+
+        document.getElementById('reset-camera').addEventListener('click', resetCamera);
+
+        init();
+    </script>
+</body>
+</html>
