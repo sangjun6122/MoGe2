@@ -88,14 +88,9 @@
 - **추론 시간**: 58.8ms
 - **깊이 범위**: 1.88m ~ 16.91m (Metric Scale)
 
-## 6. 결과 확인
-
-- **3D 뷰어**: https://sangjun6122.github.io/MoGe2/
-- **GLB 파일**: `custom_output/` 폴더 내 저장
-
 ---
 
-## 7. 설치 및 테스트 방법
+## 6. 설치 및 테스트 방법
 
 ### 사전 요구사항
 
@@ -176,7 +171,7 @@ output/
 
 ---
 
-## 8. 모델 출력 설명
+## 7. 모델 출력 설명
 
 | 출력 | 형식 | 설명 |
 |------|------|------|
@@ -186,7 +181,7 @@ output/
 | `mask` | (H, W) | 유효 픽셀 마스크 |
 | `intrinsics` | (3, 3) | 카메라 내부 파라미터 |
 
-## 9. 참고 자료
+## 8. 참고 자료
 
 - [MoGe GitHub](https://github.com/microsoft/MoGe)
 - [MoGe-2 프로젝트 페이지](https://wangrc.site/MoGe2Page/)
