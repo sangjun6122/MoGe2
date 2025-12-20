@@ -88,6 +88,40 @@
 - **추론 시간**: 58.8ms
 - **깊이 범위**: 1.88m ~ 16.91m (Metric Scale)
 
+### 3D 착시 벽화 (Anamorphic Street Art)
+
+MoGe가 3D 착시 벽화를 어떻게 인식하는지 테스트. 모델이 착시 아트의 의도대로 "속아서" 실제 3D로 인식함.
+
+#### 4. 새 벽화 (04_mural_bird)
+
+| 입력 | Depth Map | Normal Map |
+|------|-----------|------------|
+| ![Input](custom_input/04_mural_bird.jpg) | ![Depth](custom_output/04_mural_bird/depth.png) | ![Normal](custom_output/04_mural_bird/normal.png) |
+
+- **추론 시간**: 69.3ms
+- **깊이 범위**: 2.40m ~ 9.99m
+- **관찰**: 새가 벽에서 튀어나온 것처럼 깊이 추정
+
+#### 5. 하이에나 벽화 (05_mural_hyena)
+
+| 입력 | Depth Map | Normal Map |
+|------|-----------|------------|
+| ![Input](custom_input/05_mural_hyena.jpg) | ![Depth](custom_output/05_mural_hyena/depth.png) | ![Normal](custom_output/05_mural_hyena/normal.png) |
+
+- **추론 시간**: 82.7ms
+- **깊이 범위**: 2.04m ~ 6.00m
+- **관찰**: 사람(가까움)과 하이에나(중간 거리)를 구분
+
+#### 6. 개구리 벽화 (06_mural_frog)
+
+| 입력 | Depth Map | Normal Map |
+|------|-----------|------------|
+| ![Input](custom_input/06_mural_frog.jpg) | ![Depth](custom_output/06_mural_frog/depth.png) | ![Normal](custom_output/06_mural_frog/normal.png) |
+
+- **추론 시간**: 64.1ms
+- **깊이 범위**: 1.98m ~ 10.44m
+- **관찰**: 개구리가 벽에서 돌출된 것처럼 인식
+
 ---
 
 ## 6. 설치 및 테스트 방법
