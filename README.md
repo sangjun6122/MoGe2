@@ -1,33 +1,6 @@
-# MoGe-2 Model Evaluation
-
-> **Independent Technical Evaluation by Sangjun Song**
-> Sungkyunkwan University, Department of Smart Factory Convergence
-
----
-
-## 📊 Evaluation Summary
-
-| Criterion | Assessment | Notes |
-|-----------|------------|-------|
-| **Inference Speed** | Excellent | 60ms average on RTX 6000 Ada |
-| **Metric Scale Accuracy** | Good | Reasonable depth ranges in real environments |
-| **Normal Map Quality** | Excellent | Sharp, detailed surface normals |
-| **Ease of Deployment** | Very Good | Simple API, automatic model download |
-
-### Sample Results
-
-| Input | Depth Map | Normal Map |
-|-------|-----------|------------|
-| ![Input](evaluation_results/custom_output/01_outdoor_field/input.png) | ![Depth](evaluation_results/custom_output/01_outdoor_field/depth.png) | ![Normal](evaluation_results/custom_output/01_outdoor_field/normal.png) |
-
-**Full Evaluation Report**: [📄 evaluation_results/README.md](evaluation_results/README.md)
-**Code Architecture Review**: [📄 evaluation_results/CODE_REVIEW.md](evaluation_results/CODE_REVIEW.md)
-
----
+> 📊 **My Evaluation**: See [evaluation_results/](evaluation_results/) for independent technical review by Sangjun Song.
 
 # MoGe: Accurate Monocular Geometry Estimation
-
-> *Original work by Microsoft Research*
 
 MoGe is a powerful model for recovering 3D geometry from monocular open-domain images, including metric point maps, metric depth maps, normal maps and camera FOV. ***Check our websites ([MoGe-1](https://wangrc.site/MoGePage), [MoGe-2](https://wangrc.site/MoGe2Page)) for videos and interactive results!***
 
