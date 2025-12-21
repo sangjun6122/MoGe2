@@ -2,8 +2,8 @@
 
 > MoGe-2: Accurate Monocular Geometry with Metric Scale and Sharp Details
 
-**Author**: Sangjun Song
-**Affiliation**: Sungkyunkwan University, Department of Smart Factory Convergence
+**Reviewed by**: Sangjun Song<br>
+**Affiliation**: Sungkyunkwan University, Department of Smart Factory Convergence<br>
 **Review Date**: 2025-12-20
 
 ---

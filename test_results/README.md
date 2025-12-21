@@ -6,7 +6,7 @@
 [![Project Page](https://img.shields.io/badge/Project-Page-blue)](https://wangrc.site/MoGe2Page/)
 [![Hugging Face](https://img.shields.io/badge/🤗-Demo-yellow)](https://huggingface.co/spaces/Ruicheng/MoGe-2)
 
-**Author**: Sangjun Song<br>
+**Tested by**: Sangjun Song<br>
 **Affiliation**: Sungkyunkwan University, Department of Smart Factory Convergence<br>
 **Test Date**: 2025-12-20
 
