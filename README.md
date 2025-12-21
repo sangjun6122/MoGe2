@@ -1,4 +1,4 @@
-> 📊 **My Evaluation**: See [evaluation_results/](evaluation_results/) for independent technical review by Sangjun Song.
+> 📊 **My Evaluation**: See [evaluation/](evaluation/) for independent technical review by Sangjun Song.
 
 # MoGe: Accurate Monocular Geometry Estimation
 
