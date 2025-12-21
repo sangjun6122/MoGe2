@@ -1,34 +1,48 @@
 # MoGe-2 테스트 결과
 
-## 1. 테스트 환경
+> MoGe-2: Accurate Monocular Geometry with Metric Scale and Sharp Details
+
+---
+
+## 프로젝트 배경
+
+### MoGe란?
+
+MoGe(Monocular Geometry Estimation)는 **단일 이미지에서 3D 기하 정보를 추출**하는 Microsoft Research의 최신 모델입니다.
+
+### 왜 MoGe-2인가?
+
+| 항목 | 기존 Depth Estimation | MoGe-2 |
+|------|----------------------|--------|
+| 출력 | 상대적 깊이 (Relative) | **절대 깊이 (Metric, 미터 단위)** |
+| Normal Map | 깊이에서 계산 (노이즈 많음) | **별도 헤드로 직접 예측 (선명)** |
+| 카메라 정보 | 필요 | **자동 추정** |
+| 실용성 | 시각화용 | **실제 3D 측정 가능** |
+
+### 테스트 목적
+
+- MoGe-2 모델의 로컬 환경 동작 검증
+- 단안 이미지 → 3D 깊이/노말 맵 변환 성능 확인
+- 실내/실외 다양한 환경에서의 Metric Scale 정확도 검증
+- 3D 착시 벽화(Anamorphic Art)에 대한 모델 반응 테스트
+
+---
+
+## 테스트 환경
 
 | 항목 | 사양 |
 |------|------|
 | 테스트 일자 | 2025-12-20 |
-| OS | Linux (WSL2) |
+| OS | Linux (WSL2) 6.6.87.2-microsoft-standard-WSL2 |
 | GPU | NVIDIA RTX 6000 Ada (48GB) |
 | Python | 3.12.3 |
 | PyTorch | 2.5.1+cu121 |
 | CUDA | 12.1 |
 | 모델 | Ruicheng/moge-2-vitl-normal (331M params) |
 
-## 2. 테스트 목적
+---
 
-- MoGe-2 모델의 로컬 환경 동작 검증
-- 단안 이미지 → 3D 깊이/노말 맵 변환 성능 확인
-- 실내/실외 다양한 환경에서의 Metric Scale 정확도 검증
-
-## 3. 테스트 과정
-
-```
-1) 저장소 클론 및 환경 설정
-2) 모델 다운로드 (HuggingFace, ~1.3GB)
-3) 직접 촬영한 이미지 3장 입력
-4) 추론 실행 (depth, normal, mask, 3D mesh)
-5) 결과 저장 (PNG, GLB 파일)
-```
-
-## 4. 입력 데이터
+## 입력 데이터
 
 - **이미지 수**: 3장
 - **촬영 환경**: 실외 운동장, 실내 수족관, 실내 공장
@@ -45,7 +59,9 @@
 | 02_indoor_aquarium | 수족관 내부 (중거리) | 4032 x 3024 |
 | 03_indoor_factory | 공장 내부 (근거리~중거리) | 5712 x 4284 |
 
-## 5. 출력 결과
+---
+
+## 출력 결과
 
 ### 추론 성능
 
@@ -126,13 +142,28 @@ MoGe가 3D 착시 벽화를 어떻게 인식하는지 테스트. 모델이 착�
 
 ---
 
-## 6. 설치 및 테스트 방법
+## 재현 가이드 (Reproduction Guide)
 
-### 사전 요구사항
+### 시스템 요구사항
 
-- **Python**: 3.8 이상
-- **GPU**: NVIDIA GPU (CUDA 지원, 최소 6GB VRAM 권장)
-- **Git**: 설치 필요
+| 항목 | 최소 사양 | 권장 사양 |
+|------|-----------|-----------|
+| GPU | NVIDIA GPU (6GB+ VRAM) | RTX 3080 / RTX 4080 이상 |
+| CUDA | 11.8 이상 | 12.1 |
+| Python | 3.8 이상 | 3.10~3.12 |
+| RAM | 8GB | 16GB 이상 |
+| 저장 공간 | 5GB (모델 + 의존성) | 10GB |
+
+### 사전 준비
+
+```bash
+# CUDA 버전 확인
+nvcc --version
+nvidia-smi
+
+# Python 버전 확인
+python --version
+```
 
 ### Step 1: 저장소 클론
 
@@ -205,9 +236,58 @@ output/
 │   └── mesh.glb        # 3D 메시 (텍스처 포함)
 ```
 
+### 주의사항 및 트러블슈팅
+
+#### CUDA Out of Memory (OOM)
+```bash
+# 해결 방법 1: FP16 사용 (기본 권장)
+python moge/scripts/infer.py -i image.jpg -o output/ --fp16
+
+# 해결 방법 2: 해상도 낮추기 (--resolution-level)
+python moge/scripts/infer.py -i image.jpg -o output/ --resolution-level 7
+
+# 해결 방법 3: CPU 사용 (느림)
+python moge/scripts/infer.py -i image.jpg -o output/ --device cpu
+```
+
+#### PyTorch/CUDA 버전 불일치
+```bash
+# CUDA 12.1 기준 설치
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+# CUDA 11.8 기준 설치
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+```
+
+#### Gradio 웹 데모 접속 불가
+```bash
+# 외부 접속 허용 (--share 옵션)
+python moge/scripts/app.py --share
+
+# 특정 포트 지정
+python moge/scripts/app.py --server-port 7861
+```
+
+#### Windows 환경
+```bash
+# Git Bash 또는 WSL2 권장
+# PowerShell에서 실행 시 경로 문제 주의
+python moge\scripts\infer.py -i image.jpg -o output\ --maps --fp16
+```
+
+### 예상 추론 시간
+
+| GPU | 해상도 | FP16 | 추론 시간 |
+|-----|--------|------|-----------|
+| RTX 4090 | 1536x1152 | Yes | ~40ms |
+| RTX 3090 | 1536x1152 | Yes | ~60ms |
+| RTX 6000 Ada | 1536x1152 | Yes | ~60ms |
+| RTX 3080 | 1536x1152 | Yes | ~80ms |
+| RTX 3060 | 1536x1152 | Yes | ~120ms |
+
 ---
 
-## 7. 모델 출력 설명
+## 모델 출력 설명
 
 | 출력 | 형식 | 설명 |
 |------|------|------|
@@ -217,12 +297,58 @@ output/
 | `mask` | (H, W) | 유효 픽셀 마스크 |
 | `intrinsics` | (3, 3) | 카메라 내부 파라미터 |
 
-## 8. 참고 자료
+---
+
+## 파일 구조
+
+```
+test_results/
+├── README.md                    # 본 문서 (테스트 결과)
+├── CODE_REVIEW.md               # 코드 리뷰 문서
+├── run_custom_test.py           # 커스텀 테스트 스크립트
+├── run_inference_test.py        # 추론 테스트 스크립트
+├── custom_input/                # 입력 이미지
+│   ├── 01_outdoor_field.jpg
+│   ├── 02_indoor_aquarium.jpg
+│   ├── 03_indoor_factory.jpg
+│   ├── 04_mural_bird.jpg
+│   ├── 05_mural_hyena.jpg
+│   └── 06_mural_frog.jpg
+└── custom_output/               # 출력 결과
+    ├── 01_outdoor_field/
+    │   ├── input.png
+    │   ├── depth.png
+    │   ├── normal.png
+    │   ├── mask.png
+    │   └── mesh.glb
+    ├── 02_indoor_aquarium/
+    ├── 03_indoor_factory/
+    ├── 04_mural_bird/
+    ├── 05_mural_hyena/
+    └── 06_mural_frog/
+```
+
+---
+
+## 참고 자료
 
 - [MoGe GitHub](https://github.com/microsoft/MoGe)
 - [MoGe-2 프로젝트 페이지](https://wangrc.site/MoGe2Page/)
 - [Hugging Face 데모](https://huggingface.co/spaces/Ruicheng/MoGe-2)
 - [논문 (arXiv)](https://arxiv.org/abs/2507.02546)
+
+---
+
+## Citation
+
+```bibtex
+@article{wang2024moge,
+  title={MoGe: Unlocking Accurate Monocular Geometry Estimation for Open-Domain Images with Optimal Training Supervision},
+  author={Wang, Ruicheng and Xu, Sicheng and Dai, Cassie and Xiang, Jianfeng and Deng, Yu and Tong, Xin and Yang, Jiaolong},
+  journal={arXiv preprint arXiv:2410.19115},
+  year={2024}
+}
+```
 
 ---
 *테스트 일시: 2025-12-20*
