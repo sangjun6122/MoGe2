@@ -2,9 +2,9 @@
 
 > MoGe-2: Accurate Monocular Geometry with Metric Scale and Sharp Details
 
-**작성자**: 장상준 (Sangjun Jang)
-**소속**: 성균관대학교 스마트팩토리융합학과
-**테스트 일시**: 2025-12-20
+**Author**: Sangjun Jang
+**Affiliation**: Sungkyunkwan University, Department of Smart Factory Convergence
+**Test Date**: 2025-12-20
 
 ---
 
