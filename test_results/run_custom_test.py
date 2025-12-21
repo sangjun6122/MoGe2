@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-MoGe-2 커스텀 이미지 테스트 스크립트
-- 직접 찍은 실내/실외 이미지에 대한 추론 실행
-- 추론 시간 측정
-- 결과 저장 (depth map, normal map, point cloud, GLB)
+MoGe-2 Custom Image Test Script
+- Run inference on custom indoor/outdoor images
+- Measure inference time
+- Save results (depth map, normal map, point cloud, GLB)
 """
 
 import os
@@ -26,7 +26,7 @@ def main():
     output_dir.mkdir(exist_ok=True)
 
     print("=" * 60)
-    print("MoGe-2 커스텀 이미지 테스트")
+    print("MoGe-2 Custom Image Test")
     print("=" * 60)
     print(f"Device: {device}")
     print(f"PyTorch: {torch.__version__}")
@@ -36,28 +36,28 @@ def main():
         print(f"GPU Memory: {torch.cuda.get_device_properties(0).total_memory / 1024**3:.1f} GB")
     print()
 
-    # 모델 로드
-    print("모델 로딩 중...")
+    # Load model
+    print("Loading model...")
     load_start = time.time()
     model = MoGeModel.from_pretrained("Ruicheng/moge-2-vitl-normal").to(device)
     model.eval()
     load_time = time.time() - load_start
-    print(f"모델 로딩 완료: {load_time:.2f}초")
+    print(f"Model loading complete: {load_time:.2f}s")
     print()
 
-    # 테스트 이미지 목록
+    # Test image list
     image_files = sorted(input_dir.glob("*.jpg")) + sorted(input_dir.glob("*.png"))
-    print(f"테스트 이미지: {len(image_files)}개")
+    print(f"Test images: {len(image_files)}")
     print()
 
     results = []
     inference_times = []
 
-    # 워밍업
-    print("GPU 워밍업 중...")
+    # Warmup
+    print("GPU warmup...")
     if image_files:
         warmup_img = cv2.cvtColor(cv2.imread(str(image_files[0])), cv2.COLOR_BGR2RGB)
-        # 워밍업용 리사이즈
+        # Resize for warmup
         h, w = warmup_img.shape[:2]
         scale = min(1024 / max(h, w), 1.0)
         warmup_img = cv2.resize(warmup_img, (int(w * scale), int(h * scale)))
@@ -65,33 +65,33 @@ def main():
         with torch.no_grad():
             _ = model.infer(warmup_tensor)
         torch.cuda.synchronize()
-    print("워밍업 완료")
+    print("Warmup complete")
     print()
 
-    # 각 이미지에 대해 추론 실행
+    # Run inference for each image
     for img_path in image_files:
-        print(f"처리 중: {img_path.name}")
+        print(f"Processing: {img_path.name}")
 
-        # 이미지 로드
+        # Load image
         input_image = cv2.cvtColor(cv2.imread(str(img_path)), cv2.COLOR_BGR2RGB)
         original_h, original_w = input_image.shape[:2]
-        print(f"  원본 해상도: {original_w} x {original_h}")
+        print(f"  Original resolution: {original_w} x {original_h}")
 
-        # 고해상도 이미지는 리사이즈 (메모리 절약)
+        # Resize high resolution images (memory saving)
         max_dim = 1536
         scale = min(max_dim / max(original_h, original_w), 1.0)
         if scale < 1.0:
             new_h, new_w = int(original_h * scale), int(original_w * scale)
             input_image_resized = cv2.resize(input_image, (new_w, new_h))
-            print(f"  리사이즈: {new_w} x {new_h}")
+            print(f"  Resized: {new_w} x {new_h}")
         else:
             input_image_resized = input_image
             new_h, new_w = original_h, original_w
 
-        # 텐서 변환
+        # Convert to tensor
         input_tensor = torch.tensor(input_image_resized / 255, dtype=torch.float32, device=device).permute(2, 0, 1)
 
-        # 추론 시간 측정
+        # Measure inference time
         torch.cuda.synchronize()
         start_time = time.time()
 
@@ -102,14 +102,14 @@ def main():
         inference_time = time.time() - start_time
         inference_times.append(inference_time)
 
-        print(f"  추론 시간: {inference_time*1000:.1f}ms")
+        print(f"  Inference time: {inference_time*1000:.1f}ms")
 
-        # 결과 저장
+        # Save results
         img_name = img_path.stem
         img_output_dir = output_dir / img_name
         img_output_dir.mkdir(exist_ok=True)
 
-        # Depth map 저장
+        # Save depth map
         depth = output["depth"].cpu().numpy()
         depth_valid = depth[np.isfinite(depth)]
         if len(depth_valid) > 0:
@@ -120,25 +120,25 @@ def main():
         depth_colored = cv2.applyColorMap((depth_normalized * 255).astype(np.uint8), cv2.COLORMAP_INFERNO)
         cv2.imwrite(str(img_output_dir / "depth.png"), depth_colored)
 
-        # Normal map 저장
+        # Save normal map
         if "normal" in output and output["normal"] is not None:
             normal = output["normal"].cpu().numpy()
             normal_vis = ((normal + 1) / 2 * 255).astype(np.uint8)
             normal_vis = cv2.cvtColor(normal_vis, cv2.COLOR_RGB2BGR)
             cv2.imwrite(str(img_output_dir / "normal.png"), normal_vis)
 
-        # Mask 저장
+        # Save mask
         mask = output["mask"].cpu().numpy()
         cv2.imwrite(str(img_output_dir / "mask.png"), (mask * 255).astype(np.uint8))
 
-        # 원본 이미지 저장 (리사이즈된 버전)
+        # Save original image (resized version)
         cv2.imwrite(str(img_output_dir / "input.png"), cv2.cvtColor(input_image_resized, cv2.COLOR_RGB2BGR))
 
-        # 깊이 범위 계산
+        # Calculate depth range
         depth_range_min = float(depth_valid.min()) if len(depth_valid) > 0 else 0
         depth_range_max = float(depth_valid.max()) if len(depth_valid) > 0 else 0
 
-        # 결과 기록
+        # Record results
         result = {
             "image": img_path.name,
             "original_resolution": f"{original_w}x{original_h}",
@@ -148,22 +148,22 @@ def main():
             "output_files": ["depth.png", "normal.png", "mask.png", "input.png"]
         }
         results.append(result)
-        print(f"  깊이 범위: {depth_range_min:.2f}m ~ {depth_range_max:.2f}m")
-        print(f"  저장 완료: {img_output_dir}")
+        print(f"  Depth range: {depth_range_min:.2f}m ~ {depth_range_max:.2f}m")
+        print(f"  Saved: {img_output_dir}")
         print()
 
-    # 통계 출력
+    # Print statistics
     print("=" * 60)
-    print("테스트 결과 요약")
+    print("Test Results Summary")
     print("=" * 60)
-    print(f"모델 로딩 시간: {load_time:.2f}초")
-    print(f"테스트 이미지 수: {len(image_files)}")
-    print(f"평균 추론 시간: {np.mean(inference_times)*1000:.1f}ms")
-    print(f"최소 추론 시간: {np.min(inference_times)*1000:.1f}ms")
-    print(f"최대 추론 시간: {np.max(inference_times)*1000:.1f}ms")
+    print(f"Model loading time: {load_time:.2f}s")
+    print(f"Number of test images: {len(image_files)}")
+    print(f"Average inference time: {np.mean(inference_times)*1000:.1f}ms")
+    print(f"Minimum inference time: {np.min(inference_times)*1000:.1f}ms")
+    print(f"Maximum inference time: {np.max(inference_times)*1000:.1f}ms")
     print()
 
-    # 결과 JSON 저장
+    # Save results JSON
     summary = {
         "model": "moge-2-vitl-normal",
         "device": str(device),
@@ -180,8 +180,8 @@ def main():
     with open(output_dir / "test_summary.json", 'w') as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
 
-    print(f"결과 저장 완료: {output_dir / 'test_summary.json'}")
-    print("테스트 완료!")
+    print(f"Results saved: {output_dir / 'test_summary.json'}")
+    print("Test complete!")
 
 if __name__ == "__main__":
     main()
