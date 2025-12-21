@@ -1,24 +1,45 @@
-# MoGe-2 Test Results
+# MoGe-2 Model Evaluation Report
 
-> MoGe-2: Accurate Monocular Geometry with Metric Scale and Sharp Details
+> Technical Review: MoGe-2 - Accurate Monocular Geometry with Metric Scale and Sharp Details
 
+**Original Author Links:**<br>
 [![arXiv](https://img.shields.io/badge/arXiv-2410.19115-b31b1b.svg)](https://arxiv.org/abs/2410.19115)
 [![Project Page](https://img.shields.io/badge/Project-Page-blue)](https://wangrc.site/MoGe2Page/)
 [![Hugging Face](https://img.shields.io/badge/🤗-Demo-yellow)](https://huggingface.co/spaces/Ruicheng/MoGe-2)
 
-**Tested by**: Sangjun Song<br>
+---
+
+**Reviewer**: Sangjun Song<br>
 **Affiliation**: Sungkyunkwan University, Department of Smart Factory Convergence<br>
-**Test Date**: 2025-12-20
+**Review Date**: 2025-12-20
 
 ---
 
-## 📖 Project Background
+## 📋 Executive Summary
+
+This report presents an independent technical evaluation of **MoGe-2**, Microsoft Research's monocular geometry estimation model. The evaluation assesses the model's performance across diverse real-world scenarios, including challenging cases such as optical illusion art.
+
+### Key Findings
+
+| Criterion | Assessment | Notes |
+|-----------|------------|-------|
+| **Inference Speed** | Excellent | 60ms average on RTX 6000 Ada |
+| **Metric Scale Accuracy** | Good | Reasonable depth ranges in real environments |
+| **Normal Map Quality** | Excellent | Sharp, detailed surface normals |
+| **Ease of Deployment** | Very Good | Simple API, automatic model download |
+| **Edge Case Handling** | Interesting | "Fooled" by 3D illusion art as expected |
+
+**Overall Recommendation**: MoGe-2 demonstrates strong performance for monocular 3D geometry extraction. Recommended for applications requiring metric-scale depth estimation without camera calibration.
+
+---
+
+## 📖 Model Overview
 
 ### What is MoGe?
 
-MoGe (Monocular Geometry Estimation) is Microsoft Research's state-of-the-art model that **extracts 3D geometry information from a single image**.
+MoGe (Monocular Geometry Estimation) is a state-of-the-art model that **extracts 3D geometry information from a single image**.
 
-### Why MoGe-2?
+### MoGe-2 Advantages Over Traditional Methods
 
 | Feature | Traditional Depth Estimation | MoGe-2 |
 |---------|------------------------------|--------|
@@ -27,20 +48,19 @@ MoGe (Monocular Geometry Estimation) is Microsoft Research's state-of-the-art mo
 | Camera Info | Required | **Auto-estimated** |
 | Practicality | For visualization only | **Actual 3D measurement possible** |
 
-### 🎯 Test Objectives
+### 🎯 Evaluation Objectives
 
-- Verify MoGe-2 model operation in local environment
-- Evaluate monocular image → 3D depth/normal map conversion performance
-- Validate Metric Scale accuracy in various indoor/outdoor environments
-- Test model response to 3D optical illusion murals (Anamorphic Art)
+1. Verify local deployment and inference pipeline
+2. Assess depth/normal map quality across varied environments
+3. Evaluate metric scale accuracy (indoor vs outdoor)
+4. Test model robustness with adversarial inputs (optical illusions)
 
 ---
 
-## 🖥️ Test Environment
+## 🖥️ Evaluation Environment
 
 | Item | Specification |
 |------|---------------|
-| Test Date | 2025-12-20 |
 | OS | Linux (WSL2) 6.6.87.2-microsoft-standard-WSL2 |
 | GPU | NVIDIA RTX 6000 Ada (48GB) |
 | Python | 3.12.3 |
@@ -50,10 +70,12 @@ MoGe (Monocular Geometry Estimation) is Microsoft Research's state-of-the-art mo
 
 ---
 
-## 📷 Input Data
+## 📷 Test Dataset
+
+### Standard Test Cases
 
 - **Number of images**: 3
-- **Capture environments**: Outdoor field, Indoor aquarium, Indoor factory
+- **Environments**: Outdoor (long-range), Indoor aquarium (medium-range), Indoor factory (short-range)
 
 <p float="left">
   <img src="custom_input/01_outdoor_field.jpg" width="250" />
@@ -61,92 +83,156 @@ MoGe (Monocular Geometry Estimation) is Microsoft Research's state-of-the-art mo
   <img src="custom_input/03_indoor_factory.jpg" width="250" />
 </p>
 
-| Image | Description | Original Resolution |
-|-------|-------------|---------------------|
-| 01_outdoor_field | Outdoor field (long distance) | 4032 x 3024 |
-| 02_indoor_aquarium | Aquarium interior (medium distance) | 4032 x 3024 |
-| 03_indoor_factory | Factory interior (short to medium distance) | 5712 x 4284 |
+| Image | Environment | Distance Range | Original Resolution |
+|-------|-------------|----------------|---------------------|
+| 01_outdoor_field | Outdoor field | Long (>10m) | 4032 x 3024 |
+| 02_indoor_aquarium | Aquarium interior | Medium (2-50m) | 4032 x 3024 |
+| 03_indoor_factory | Factory interior | Short-Medium (1-20m) | 5712 x 4284 |
+
+### Adversarial Test Cases (3D Optical Illusions)
+
+To evaluate model robustness, we tested with **anamorphic street art** - 2D paintings designed to appear 3D from specific viewpoints.
 
 ---
 
-## 📊 Output Results
+## 📊 Evaluation Results
 
-### ⚡ Inference Performance
+### ⚡ Performance Metrics
 
-| Metric | Value |
-|--------|-------|
-| Model loading time | 6.38s |
-| Average inference time | **60.4ms** |
-| Minimum inference time | 58.8ms |
-| Maximum inference time | 61.4ms |
+| Metric | Value | Assessment |
+|--------|-------|------------|
+| Model loading time | 6.38s | Acceptable (one-time cost) |
+| Average inference time | **60.4ms** | Excellent (16+ FPS possible) |
+| Minimum inference time | 58.8ms | Consistent |
+| Maximum inference time | 61.4ms | Low variance |
 
-### 🖼️ Per-Image Results
+**Observation**: Inference time is highly consistent (~3ms variance), indicating stable GPU utilization.
 
-#### 1. Outdoor Field (01_outdoor_field)
+### 🖼️ Standard Environment Results
+
+#### 1. Outdoor Field (Long-Range Test)
 
 | Input | Depth Map | Normal Map |
 |-------|-----------|------------|
 | ![Input](custom_output/01_outdoor_field/input.png) | ![Depth](custom_output/01_outdoor_field/depth.png) | ![Normal](custom_output/01_outdoor_field/normal.png) |
 
-- **Processing resolution**: 1536 x 1152
-- **Inference time**: 61.1ms
-- **Depth range**: 2.63m ~ 100.69m (Metric Scale)
+| Metric | Value |
+|--------|-------|
+| Processing resolution | 1536 x 1152 |
+| Inference time | 61.1ms |
+| Depth range | 2.63m ~ 100.69m |
 
-#### 2. Aquarium (02_indoor_aquarium)
+**Analysis**: The model successfully estimates long-range outdoor geometry. The ~100m maximum depth demonstrates the metric scale capability for distant objects.
+
+#### 2. Aquarium (Medium-Range Test)
 
 | Input | Depth Map | Normal Map |
 |-------|-----------|------------|
 | ![Input](custom_output/02_indoor_aquarium/input.png) | ![Depth](custom_output/02_indoor_aquarium/depth.png) | ![Normal](custom_output/02_indoor_aquarium/normal.png) |
 
-- **Processing resolution**: 1536 x 1152
-- **Inference time**: 61.4ms
-- **Depth range**: 2.09m ~ 51.38m (Metric Scale)
+| Metric | Value |
+|--------|-------|
+| Processing resolution | 1536 x 1152 |
+| Inference time | 61.4ms |
+| Depth range | 2.09m ~ 51.38m |
 
-#### 3. Factory Interior (03_indoor_factory)
+**Analysis**: Glass surfaces and reflections are challenging for depth estimation. The model produces reasonable results despite the complex indoor lighting.
+
+#### 3. Factory Interior (Short-Range Test)
 
 | Input | Depth Map | Normal Map |
 |-------|-----------|------------|
 | ![Input](custom_output/03_indoor_factory/input.png) | ![Depth](custom_output/03_indoor_factory/depth.png) | ![Normal](custom_output/03_indoor_factory/normal.png) |
 
-- **Processing resolution**: 1536 x 1152
-- **Inference time**: 58.8ms
-- **Depth range**: 1.88m ~ 16.91m (Metric Scale)
+| Metric | Value |
+|--------|-------|
+| Processing resolution | 1536 x 1152 |
+| Inference time | 58.8ms |
+| Depth range | 1.88m ~ 16.91m |
 
-### 🎨 3D Optical Illusion Murals (Anamorphic Street Art)
+**Analysis**: Industrial environments with machinery and equipment are well-handled. The normal map captures surface orientations clearly.
 
-Testing how MoGe perceives 3D optical illusion murals. The model was "fooled" by the illusion art as intended, perceiving it as actual 3D.
+### 🎨 Adversarial Test: 3D Optical Illusion Murals
 
-#### 4. Bird Mural (04_mural_bird)
+**Purpose**: Test how the model handles deceptive visual inputs designed to trick human perception.
+
+**Hypothesis**: If the model relies purely on visual cues (as humans do), it should be "fooled" by the illusions.
+
+#### 4. Bird Mural (Odeith Artwork)
 
 | Input | Depth Map | Normal Map |
 |-------|-----------|------------|
 | ![Input](custom_input/04_mural_bird.jpg) | ![Depth](custom_output/04_mural_bird/depth.png) | ![Normal](custom_output/04_mural_bird/normal.png) |
 
-- **Inference time**: 69.3ms
-- **Depth range**: 2.40m ~ 9.99m
-- **Observation**: Depth estimated as if the bird is protruding from the wall
+| Metric | Value |
+|--------|-------|
+| Inference time | 69.3ms |
+| Depth range | 2.40m ~ 9.99m |
 
-#### 5. Hyena Mural (05_mural_hyena)
+**Finding**: The model estimates depth as if the bird is protruding from the wall - exactly as the illusion intends.
+
+#### 5. Hyena Mural
 
 | Input | Depth Map | Normal Map |
 |-------|-----------|------------|
 | ![Input](custom_input/05_mural_hyena.jpg) | ![Depth](custom_output/05_mural_hyena/depth.png) | ![Normal](custom_output/05_mural_hyena/normal.png) |
 
-- **Inference time**: 82.7ms
-- **Depth range**: 2.04m ~ 6.00m
-- **Observation**: Distinguishes between the person (close) and hyena (medium distance)
+| Metric | Value |
+|--------|-------|
+| Inference time | 82.7ms |
+| Depth range | 2.04m ~ 6.00m |
 
-#### 6. Frog Mural (06_mural_frog)
+**Finding**: The model correctly distinguishes the real person (close) from the painted hyena (perceived as further away).
+
+#### 6. Frog Mural
 
 | Input | Depth Map | Normal Map |
 |-------|-----------|------------|
 | ![Input](custom_input/06_mural_frog.jpg) | ![Depth](custom_output/06_mural_frog/depth.png) | ![Normal](custom_output/06_mural_frog/normal.png) |
 
-- **Inference time**: 64.1ms
-- **Depth range**: 1.98m ~ 10.44m
-- **Observation**: Perceives the frog as protruding from the wall
+| Metric | Value |
+|--------|-------|
+| Inference time | 64.1ms |
+| Depth range | 1.98m ~ 10.44m |
 
-Source: 3D stereoscopic mural graffiti artwork by Mexican artist Odeith
+**Finding**: The frog is perceived as a 3D object protruding from the wall surface.
+
+**Adversarial Test Conclusion**: MoGe-2 processes visual information similarly to human perception, making it susceptible to the same optical illusions. This is expected behavior for a vision-based model trained on natural images.
+
+*Artwork source: 3D stereoscopic mural graffiti by Portuguese artist Odeith*
+
+---
+
+## 🔍 Technical Assessment
+
+### Strengths
+
+| Aspect | Details |
+|--------|---------|
+| **Metric Scale** | Outputs absolute depth in meters without camera calibration |
+| **Normal Quality** | Dedicated normal prediction head produces sharp, accurate surface normals |
+| **Speed** | Real-time capable (~60ms per frame) |
+| **Robustness** | Handles diverse environments (indoor/outdoor, various lighting) |
+| **Deployment** | Simple API, automatic Hugging Face model download |
+
+### Limitations
+
+| Aspect | Details |
+|--------|---------|
+| **Reflective Surfaces** | Glass and mirrors may produce artifacts |
+| **Adversarial Inputs** | Susceptible to optical illusions (by design) |
+| **Model Size** | 331M parameters, requires ~1.3GB download |
+| **GPU Memory** | Requires 6GB+ VRAM for comfortable inference |
+
+### Use Case Recommendations
+
+| Application | Suitability | Notes |
+|-------------|-------------|-------|
+| 3D Reconstruction | Excellent | Metric scale enables accurate measurements |
+| Robotics / Navigation | Good | Real-time speed, but verify calibration |
+| AR/VR Content Creation | Excellent | High-quality depth and normals |
+| Industrial Inspection | Good | Consider domain-specific fine-tuning |
+| Autonomous Driving | Caution | Test thoroughly with domain data |
 
 ---
 
@@ -295,7 +381,7 @@ python moge\scripts\infer.py -i image.jpg -o output\ --maps --fp16
 
 ---
 
-## 📤 Model Output Description
+## 📤 Model Output Specification
 
 | Output | Format | Description |
 |--------|--------|-------------|
@@ -310,9 +396,9 @@ python moge\scripts\infer.py -i image.jpg -o output\ --maps --fp16
 ## 📂 File Structure
 
 ```
-test_results/
-├── README.md                    # This document (test results)
-├── CODE_REVIEW.md               # Code review document
+evaluation_results/
+├── README.md                    # This evaluation report
+├── CODE_REVIEW.md               # Code architecture review
 ├── run_custom_test.py           # Custom test script
 ├── run_inference_test.py        # Inference test script
 ├── custom_input/                # Input images
@@ -359,4 +445,4 @@ test_results/
 ```
 
 ---
-*Test Date: 2025-12-20*
+*Review Date: 2025-12-20*
