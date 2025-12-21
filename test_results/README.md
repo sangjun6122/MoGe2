@@ -2,13 +2,17 @@
 
 > MoGe-2: Accurate Monocular Geometry with Metric Scale and Sharp Details
 
+[![arXiv](https://img.shields.io/badge/arXiv-2410.19115-b31b1b.svg)](https://arxiv.org/abs/2410.19115)
+[![Project Page](https://img.shields.io/badge/Project-Page-blue)](https://wangrc.site/MoGe2Page/)
+[![Hugging Face](https://img.shields.io/badge/🤗-Demo-yellow)](https://huggingface.co/spaces/Ruicheng/MoGe-2)
+
 **Author**: Sangjun Song
 **Affiliation**: Sungkyunkwan University, Department of Smart Factory Convergence
 **Test Date**: 2025-12-20
 
 ---
 
-## Project Background
+## 📖 Project Background
 
 ### What is MoGe?
 
@@ -23,7 +27,7 @@ MoGe (Monocular Geometry Estimation) is Microsoft Research's state-of-the-art mo
 | Camera Info | Required | **Auto-estimated** |
 | Practicality | For visualization only | **Actual 3D measurement possible** |
 
-### Test Objectives
+### 🎯 Test Objectives
 
 - Verify MoGe-2 model operation in local environment
 - Evaluate monocular image → 3D depth/normal map conversion performance
@@ -32,7 +36,7 @@ MoGe (Monocular Geometry Estimation) is Microsoft Research's state-of-the-art mo
 
 ---
 
-## Test Environment
+## 🖥️ Test Environment
 
 | Item | Specification |
 |------|---------------|
@@ -46,7 +50,7 @@ MoGe (Monocular Geometry Estimation) is Microsoft Research's state-of-the-art mo
 
 ---
 
-## Input Data
+## 📷 Input Data
 
 - **Number of images**: 3
 - **Capture environments**: Outdoor field, Indoor aquarium, Indoor factory
@@ -65,9 +69,9 @@ MoGe (Monocular Geometry Estimation) is Microsoft Research's state-of-the-art mo
 
 ---
 
-## Output Results
+## 📊 Output Results
 
-### Inference Performance
+### ⚡ Inference Performance
 
 | Metric | Value |
 |--------|-------|
@@ -76,7 +80,7 @@ MoGe (Monocular Geometry Estimation) is Microsoft Research's state-of-the-art mo
 | Minimum inference time | 58.8ms |
 | Maximum inference time | 61.4ms |
 
-### Per-Image Results
+### 🖼️ Per-Image Results
 
 #### 1. Outdoor Field (01_outdoor_field)
 
@@ -108,7 +112,7 @@ MoGe (Monocular Geometry Estimation) is Microsoft Research's state-of-the-art mo
 - **Inference time**: 58.8ms
 - **Depth range**: 1.88m ~ 16.91m (Metric Scale)
 
-### 3D Optical Illusion Murals (Anamorphic Street Art)
+### 🎨 3D Optical Illusion Murals (Anamorphic Street Art)
 
 Testing how MoGe perceives 3D optical illusion murals. The model was "fooled" by the illusion art as intended, perceiving it as actual 3D.
 
@@ -146,9 +150,9 @@ Source: 3D stereoscopic mural graffiti artwork by Mexican artist Odeith
 
 ---
 
-## Reproduction Guide
+## 🚀 Reproduction Guide
 
-### System Requirements
+### 📋 System Requirements
 
 | Item | Minimum | Recommended |
 |------|---------|-------------|
@@ -158,7 +162,7 @@ Source: 3D stereoscopic mural graffiti artwork by Mexican artist Odeith
 | RAM | 8GB | 16GB or higher |
 | Storage | 5GB (model + dependencies) | 10GB |
 
-### Prerequisites
+### 🔧 Prerequisites
 
 ```bash
 # Check CUDA version
@@ -169,14 +173,14 @@ nvidia-smi
 python --version
 ```
 
-### Step 1: Clone Repository
+### 📦 Step 1: Clone Repository
 
 ```bash
 git clone https://github.com/microsoft/MoGe.git
 cd MoGe
 ```
 
-### Step 2: Create Virtual Environment
+### 🐍 Step 2: Create Virtual Environment
 
 ```bash
 # Create virtual environment
@@ -189,13 +193,13 @@ source venv/bin/activate
 venv\Scripts\activate
 ```
 
-### Step 3: Install Dependencies
+### 📥 Step 3: Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 4: Run Basic Test
+### ▶️ Step 4: Run Basic Test
 
 ```bash
 # Inference with example images (save maps, glb, ply)
@@ -209,7 +213,7 @@ Inference: 100%|██████████| 10/10 [00:15<00:00,  1.50s/it]
 
 > **Note**: On first run, the model (~1.3GB) will be downloaded automatically.
 
-### Step 5: Run Web Demo (Optional)
+### 🌐 Step 5: Run Web Demo (Optional)
 
 ```bash
 # Run Gradio demo
@@ -218,7 +222,7 @@ python moge/scripts/app.py --share
 
 Access http://localhost:7860 in your browser to upload images and view 3D reconstruction results.
 
-### Step 6: Test with Your Own Images
+### 🖼️ Step 6: Test with Your Own Images
 
 ```bash
 # Single image inference
@@ -228,7 +232,7 @@ python moge/scripts/infer.py -i YOUR_IMAGE.jpg -o output/ --maps --glb --fp16
 python moge/scripts/infer.py -i YOUR_FOLDER/ -o output/ --maps --glb --fp16
 ```
 
-### Output File Structure
+### 📁 Output File Structure
 
 ```
 output/
@@ -240,7 +244,7 @@ output/
 │   └── mesh.glb        # 3D mesh (with texture)
 ```
 
-### Troubleshooting
+### 🔥 Troubleshooting
 
 #### CUDA Out of Memory (OOM)
 ```bash
@@ -279,7 +283,7 @@ python moge/scripts/app.py --server-port 7861
 python moge\scripts\infer.py -i image.jpg -o output\ --maps --fp16
 ```
 
-### Expected Inference Time
+### ⏱️ Expected Inference Time
 
 | GPU | Resolution | FP16 | Inference Time |
 |-----|------------|------|----------------|
@@ -291,7 +295,7 @@ python moge\scripts\infer.py -i image.jpg -o output\ --maps --fp16
 
 ---
 
-## Model Output Description
+## 📤 Model Output Description
 
 | Output | Format | Description |
 |--------|--------|-------------|
@@ -303,7 +307,7 @@ python moge\scripts\infer.py -i image.jpg -o output\ --maps --fp16
 
 ---
 
-## File Structure
+## 📂 File Structure
 
 ```
 test_results/
@@ -334,7 +338,7 @@ test_results/
 
 ---
 
-## References
+## 🔗 References
 
 - [MoGe GitHub](https://github.com/microsoft/MoGe)
 - [MoGe-2 Project Page](https://wangrc.site/MoGe2Page/)
@@ -343,7 +347,7 @@ test_results/
 
 ---
 
-## Citation
+## 📝 Citation
 
 ```bibtex
 @article{wang2024moge,
